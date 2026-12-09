@@ -1,0 +1,74 @@
+[
+  {
+    "title": "Use PostgreSQL as the system of record",
+    "status": "accepted",
+    "decision": "All transactional data (users, bookings, payments) lives in a single managed PostgreSQL cluster. New services must not introduce a second primary datastore without an ADR.",
+    "context": "Bookings and payments need multi-row transactions and strong consistency. In 2025 we ran PostgreSQL and MongoDB side by side and spent two quarters reconciling user profiles between them.",
+    "consequences": "One backup, migration and on-call story. Flexible-schema needs are handled with JSONB columns. Analytics workloads go to the warehouse, not the primary.",
+    "alternatives": "MongoDB (rejected: no multi-document transactions across our booking flow at the time, duplicate user data), DynamoDB (rejected: query patterns too relational).",
+    "tags": "database, backend, postgresql, data"
+  },
+  {
+    "title": "Public APIs are REST with OpenAPI; GraphQL only inside the BFF",
+    "status": "accepted",
+    "decision": "Every externally consumed API is REST, described by an OpenAPI 3.1 spec that is the source of truth and is linted in CI. GraphQL is allowed only in the mobile backend-for-frontend.",
+    "context": "Partners integrate with our booking API and need stable, cacheable, well documented endpoints. Two teams had started exposing GraphQL publicly with incompatible conventions.",
+    "consequences": "Contract tests generated from the spec. Breaking changes require a new version path.",
+    "alternatives": "GraphQL everywhere (rejected: caching and rate limiting for partners), gRPC (rejected: browser and partner tooling).",
+    "tags": "api, rest, graphql, backend, partners"
+  },
+  {
+    "title": "Authentication through our OIDC provider only — no local passwords",
+    "status": "accepted",
+    "decision": "Users and staff sign in through the company OIDC provider. Services never store passwords or implement their own login; they validate tokens issued by the provider.",
+    "context": "A 2025 penetration test found three services with their own password tables and inconsistent hashing.",
+    "consequences": "Single place for MFA and account recovery. Local development uses the provider's test tenant.",
+    "alternatives": "Per-service auth libraries (rejected: drift and audit cost).",
+    "tags": "authentication, security, oidc, login"
+  },
+  {
+    "title": "Trunk-based development with feature flags",
+    "status": "accepted",
+    "decision": "Everyone merges to main at least daily behind feature flags. Release branches and long-lived feature branches are not used.",
+    "context": "Long-lived branches caused painful merges and delayed releases by an average of four days.",
+    "consequences": "Flags must have an owner and an expiry date. Unfinished work ships dark.",
+    "alternatives": "GitFlow (rejected: merge pain), release trains (rejected: slower feedback).",
+    "tags": "git, branching, release, feature-flags, pipeline"
+  },
+  {
+    "title": "React Native for the iOS and Android apps",
+    "status": "accepted",
+    "decision": "Both mobile apps are built from one React Native codebase. Native modules are written only for capabilities React Native cannot provide.",
+    "context": "Two small native teams shipped features months apart and duplicated every bug fix.",
+    "consequences": "Shared TypeScript domain code with the web app. Native specialists act as reviewers for platform modules.",
+    "alternatives": "Separate Swift and Kotlin apps (rejected: team size), Flutter (rejected: no shared code with our TypeScript web stack).",
+    "tags": "mobile, ios, android, react-native, frontend"
+  },
+  {
+    "title": "Background work runs on the job queue, not on cron in app servers",
+    "status": "accepted",
+    "decision": "Scheduled and asynchronous work is enqueued to the managed job queue and processed by dedicated workers with retries and dead-letter queues.",
+    "context": "Cron jobs on web servers ran twice after autoscaling events and once sent duplicate booking confirmation emails.",
+    "consequences": "Jobs must be idempotent. Visibility through the queue dashboard.",
+    "alternatives": "Cron with a distributed lock (rejected: still couples jobs to web servers).",
+    "tags": "queue, jobs, backend, cron, infrastructure"
+  },
+  {
+    "title": "Never log personal data; keep application logs for 30 days",
+    "status": "accepted",
+    "decision": "Application logs must not contain names, emails, phone numbers, passport numbers or payment data. Logs are retained for 30 days.",
+    "context": "GDPR obligations and a customer audit that found passport numbers in debug logs.",
+    "consequences": "Use the structured logger's redaction helpers. Debug logging of request bodies is forbidden in production.",
+    "alternatives": "Longer retention with access controls (rejected: audit scope).",
+    "tags": "logging, privacy, security, gdpr, pii"
+  },
+  {
+    "title": "Use Redux for client state",
+    "status": "accepted",
+    "decision": "Web and mobile clients manage shared state with Redux Toolkit.",
+    "context": "We needed one predictable state approach across teams in 2023.",
+    "consequences": "Boilerplate for server data caching.",
+    "alternatives": "Context only (rejected: performance).",
+    "tags": "frontend, state, redux, react"
+  }
+]
