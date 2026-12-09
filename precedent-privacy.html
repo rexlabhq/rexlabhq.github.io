@@ -17,13 +17,12 @@
 <p>Precedent is an Atlassian Forge app for Jira and Confluence, published by dhenter Labs. This policy explains what data the app handles.</p>
 
 <h2>Where data is stored</h2>
-<p>Precedent runs entirely on Atlassian Forge. Decisions you record (title, decision text, context, consequences, alternatives, tags, status, linked work item keys, source page link, author account ID and timestamps) are stored in Forge app storage inside your Atlassian cloud site. We do not operate any external server or database, and the app makes no network calls outside Atlassian.</p>
+<p>Precedent runs entirely on Atlassian Forge. Decisions you record (title, decision text, context, consequences, alternatives, tags, status, linked work item keys, source page link and timestamps; no user identifiers) are stored in Forge app storage inside your Atlassian cloud site. We do not operate any external server or database, and the app makes no network calls outside Atlassian.</p>
 
 <h2>What the app reads</h2>
 <ul>
   <li>Jira work item fields (summary, description, labels, components, status, type, project) to find related decisions, read as the current user.</li>
   <li>Confluence page content, only when you ask the Precedent Rovo agent to harvest decisions from a page, read as the current user.</li>
-  <li>Your Atlassian account ID, to record who created a decision.</li>
 </ul>
 
 <h2>AI processing</h2>
